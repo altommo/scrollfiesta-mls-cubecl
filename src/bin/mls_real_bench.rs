@@ -27,6 +27,7 @@ fn parse_backend(value: &str) -> Result<Backend, String> {
         "rust" | "rust-cpu" => Ok(Backend::RustCpu),
         "cube-cpu" | "cubecl-cpu" => Ok(Backend::CubeCpu),
         "hip" | "cube-hip" | "cubecl-hip" => Ok(Backend::CubeHip),
+        "cuda" | "cube-cuda" | "cubecl-cuda" => Ok(Backend::CubeCuda),
         _ => Err(format!("unknown backend {value:?}")),
     }
 }

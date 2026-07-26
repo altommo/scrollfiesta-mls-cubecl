@@ -72,6 +72,18 @@ fn run_backend(
                 Err("binary was not built with --features cubecl-hip".into())
             }
         }
+        "cuda" | "cube-cuda" | "cubecl-cuda" => {
+            #[cfg(feature = "cubecl-cuda")]
+            {
+                herculaneum_mls_cubecl::project_cubecl_cuda(arena, vertices, radius).map_err(
+                    |error| Box::<dyn std::error::Error>::from(std::io::Error::other(error)),
+                )
+            }
+            #[cfg(not(feature = "cubecl-cuda"))]
+            {
+                Err("binary was not built with --features cubecl-cuda".into())
+            }
+        }
         other => Err(format!("unknown backend {other:?}").into()),
     }
 }

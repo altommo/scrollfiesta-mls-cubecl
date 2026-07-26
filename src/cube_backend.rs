@@ -513,6 +513,16 @@ pub fn project_hip(
     project_with_runtime::<HipRuntime>(&AmdDevice::default(), arena, vertices, radius, true)
 }
 
+#[cfg(feature = "cubecl-cuda")]
+pub fn project_cuda(
+    arena: &MlsArena,
+    vertices: &[f32],
+    radius: f32,
+) -> Result<ProjectionResult, String> {
+    use cubecl::cuda::{CudaDevice, CudaRuntime};
+    project_with_runtime::<CudaRuntime>(&CudaDevice::default(), arena, vertices, radius, true)
+}
+
 #[cfg(feature = "cubecl-cpu")]
 pub(crate) fn project_cpu_with_normals(
     arena: &MlsArena,
@@ -534,6 +544,23 @@ pub(crate) fn project_hip_with_normals(
     use cubecl::hip::{AmdDevice, HipRuntime};
     project_with_runtime::<HipRuntime>(
         &AmdDevice::default(),
+        arena,
+        vertices,
+        radius,
+        compute_normals,
+    )
+}
+
+#[cfg(feature = "cubecl-cuda")]
+pub(crate) fn project_cuda_with_normals(
+    arena: &MlsArena,
+    vertices: &[f32],
+    radius: f32,
+    compute_normals: bool,
+) -> Result<ProjectionResult, String> {
+    use cubecl::cuda::{CudaDevice, CudaRuntime};
+    project_with_runtime::<CudaRuntime>(
+        &CudaDevice::default(),
         arena,
         vertices,
         radius,

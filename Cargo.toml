@@ -16,6 +16,7 @@ default = ["rust-cpu"]
 rust-cpu = ["dep:rayon"]
 cubecl-cpu = ["dep:cubecl", "cubecl/cpu"]
 cubecl-hip = ["dep:cubecl", "cubecl/hip"]
+cubecl-cuda = ["dep:cubecl", "cubecl/cuda"]
 all-backends = ["rust-cpu", "cubecl-cpu", "cubecl-hip"]
 
 [dependencies]
