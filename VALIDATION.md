@@ -1,5 +1,9 @@
 # Validation status
 
+This document covers the **AMD/HIP** path. The **NVIDIA/CUDA** path — including direct
+element-wise parity against pscamillo's production CUDA `MLS_project_verts` — is in
+[`CUDA_VALIDATION.md`](CUDA_VALIDATION.md).
+
 ## Production-equivalence result
 
 Validated on 2026-07-23 in ROCm 7.2.4 WSL on an RX 9070 (`gfx1201`). The input
