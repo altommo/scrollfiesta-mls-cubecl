@@ -105,18 +105,13 @@ fn auto_backend() -> Backend {
     {
         return Backend::CubeCuda;
     }
+    // cubecl-wgpu is deliberately NOT auto-selected: its output is known
+    // incorrect on both the SPIR-V and WGSL code-generation paths (see
+    // WGPU_STATUS.md). It is reachable only via an explicit MLS_BACKEND=wgpu /
+    // Backend::CubeWgpu request, kept for debugging and upstream regression use.
     #[cfg(all(
         not(feature = "cubecl-hip"),
         not(feature = "cubecl-cuda"),
-        feature = "cubecl-wgpu"
-    ))]
-    {
-        return Backend::CubeWgpu;
-    }
-    #[cfg(all(
-        not(feature = "cubecl-hip"),
-        not(feature = "cubecl-cuda"),
-        not(feature = "cubecl-wgpu"),
         feature = "cubecl-cpu"
     ))]
     {
