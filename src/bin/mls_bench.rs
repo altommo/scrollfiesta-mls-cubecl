@@ -84,6 +84,18 @@ fn run_backend(
                 Err("binary was not built with --features cubecl-cuda".into())
             }
         }
+        "wgpu" | "cube-wgpu" | "cubecl-wgpu" => {
+            #[cfg(feature = "cubecl-wgpu")]
+            {
+                herculaneum_mls_cubecl::project_cubecl_wgpu(arena, vertices, radius).map_err(
+                    |error| Box::<dyn std::error::Error>::from(std::io::Error::other(error)),
+                )
+            }
+            #[cfg(not(feature = "cubecl-wgpu"))]
+            {
+                Err("binary was not built with --features cubecl-wgpu".into())
+            }
+        }
         other => Err(format!("unknown backend {other:?}").into()),
     }
 }

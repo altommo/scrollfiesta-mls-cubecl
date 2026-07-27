@@ -11,6 +11,7 @@ pub enum Backend {
     CubeCpu = 2,
     CubeHip = 3,
     CubeCuda = 4,
+    CubeWgpu = 5,
 }
 
 impl TryFrom<u32> for Backend {
@@ -23,6 +24,7 @@ impl TryFrom<u32> for Backend {
             2 => Ok(Self::CubeCpu),
             3 => Ok(Self::CubeHip),
             4 => Ok(Self::CubeCuda),
+            5 => Ok(Self::CubeWgpu),
             _ => Err(ArenaError::InvalidBackend(value)),
         }
     }
@@ -49,7 +51,7 @@ impl fmt::Display for ArenaError {
             Self::GridTooLarge => write!(f, "cell grid is too large for u32 indexing"),
             Self::InvalidGrid(msg) => write!(f, "invalid cell grid: {msg}"),
             Self::InvalidBackend(v) => {
-                write!(f, "unknown backend id {v}; expected 0, 1, 2, 3 or 4")
+                write!(f, "unknown backend id {v}; expected 0, 1, 2, 3, 4 or 5")
             }
         }
     }

@@ -523,6 +523,16 @@ pub fn project_cuda(
     project_with_runtime::<CudaRuntime>(&CudaDevice::default(), arena, vertices, radius, true)
 }
 
+#[cfg(feature = "cubecl-wgpu")]
+pub fn project_wgpu(
+    arena: &MlsArena,
+    vertices: &[f32],
+    radius: f32,
+) -> Result<ProjectionResult, String> {
+    use cubecl::wgpu::{WgpuDevice, WgpuRuntime};
+    project_with_runtime::<WgpuRuntime>(&WgpuDevice::default(), arena, vertices, radius, true)
+}
+
 #[cfg(feature = "cubecl-cpu")]
 pub(crate) fn project_cpu_with_normals(
     arena: &MlsArena,
@@ -561,6 +571,23 @@ pub(crate) fn project_cuda_with_normals(
     use cubecl::cuda::{CudaDevice, CudaRuntime};
     project_with_runtime::<CudaRuntime>(
         &CudaDevice::default(),
+        arena,
+        vertices,
+        radius,
+        compute_normals,
+    )
+}
+
+#[cfg(feature = "cubecl-wgpu")]
+pub(crate) fn project_wgpu_with_normals(
+    arena: &MlsArena,
+    vertices: &[f32],
+    radius: f32,
+    compute_normals: bool,
+) -> Result<ProjectionResult, String> {
+    use cubecl::wgpu::{WgpuDevice, WgpuRuntime};
+    project_with_runtime::<WgpuRuntime>(
+        &WgpuDevice::default(),
         arena,
         vertices,
         radius,

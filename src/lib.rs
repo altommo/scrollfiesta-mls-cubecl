@@ -6,7 +6,8 @@ mod oracle;
 #[cfg(any(
     feature = "cubecl-cpu",
     feature = "cubecl-hip",
-    feature = "cubecl-cuda"
+    feature = "cubecl-cuda",
+    feature = "cubecl-wgpu"
 ))]
 mod cube_backend;
 
@@ -38,6 +39,15 @@ pub fn project_cubecl_cuda(
     radius: f32,
 ) -> Result<ProjectionResult, String> {
     cube_backend::project_cuda(arena, vertices, radius)
+}
+
+#[cfg(feature = "cubecl-wgpu")]
+pub fn project_cubecl_wgpu(
+    arena: &MlsArena,
+    vertices: &[f32],
+    radius: f32,
+) -> Result<ProjectionResult, String> {
+    cube_backend::project_wgpu(arena, vertices, radius)
 }
 
 use libc::{c_char, c_void, size_t};
@@ -79,6 +89,7 @@ fn requested_backend(arena_backend: Backend) -> Result<Backend, String> {
             "cube-cpu" | "cubecl-cpu" => Ok(Backend::CubeCpu),
             "hip" | "cube-hip" | "cubecl-hip" => Ok(Backend::CubeHip),
             "cuda" | "cube-cuda" | "cubecl-cuda" => Ok(Backend::CubeCuda),
+            "wgpu" | "cube-wgpu" | "cubecl-wgpu" => Ok(Backend::CubeWgpu),
             other => Err(format!("unknown MLS_BACKEND={other:?}")),
         };
     }
@@ -97,6 +108,15 @@ fn auto_backend() -> Backend {
     #[cfg(all(
         not(feature = "cubecl-hip"),
         not(feature = "cubecl-cuda"),
+        feature = "cubecl-wgpu"
+    ))]
+    {
+        return Backend::CubeWgpu;
+    }
+    #[cfg(all(
+        not(feature = "cubecl-hip"),
+        not(feature = "cubecl-cuda"),
+        not(feature = "cubecl-wgpu"),
         feature = "cubecl-cpu"
     ))]
     {
@@ -149,6 +169,19 @@ fn dispatch_with_normals(
             {
                 Err(
                     "CubeCL CUDA backend was not compiled; build with --features cubecl-cuda"
+                        .into(),
+                )
+            }
+        }
+        Backend::CubeWgpu => {
+            #[cfg(feature = "cubecl-wgpu")]
+            {
+                cube_backend::project_wgpu_with_normals(arena, vertices, radius, compute_normals)
+            }
+            #[cfg(not(feature = "cubecl-wgpu"))]
+            {
+                Err(
+                    "CubeCL WGPU backend was not compiled; build with --features cubecl-wgpu"
                         .into(),
                 )
             }
@@ -254,7 +287,7 @@ pub extern "C" fn MLS_cubecl_last_error() -> *const c_char {
     LAST_ERROR.with(|slot| slot.borrow().as_ptr())
 }
 
-/// Bitmask: bit 0 Rust CPU, bit 1 CubeCL CPU, bit 2 CubeCL HIP, bit 3 CubeCL CUDA.
+/// Bitmask: bit 0 Rust CPU, bit 1 CubeCL CPU, bit 2 CubeCL HIP, bit 3 CubeCL CUDA, bit 4 CubeCL WGPU.
 #[unsafe(no_mangle)]
 pub extern "C" fn MLS_cubecl_available_backends() -> u32 {
     let mask = 1_u32;
@@ -264,6 +297,8 @@ pub extern "C" fn MLS_cubecl_available_backends() -> u32 {
     let mask = mask | (1 << 2);
     #[cfg(feature = "cubecl-cuda")]
     let mask = mask | (1 << 3);
+    #[cfg(feature = "cubecl-wgpu")]
+    let mask = mask | (1 << 4);
     mask
 }
 
@@ -610,6 +645,7 @@ pub extern "C" fn MLS_cubecl_backend_name(backend: u32) -> *const c_char {
     static CUBE_CPU: &[u8] = b"cubecl-cpu\0";
     static CUBE_HIP: &[u8] = b"cubecl-hip\0";
     static CUBE_CUDA: &[u8] = b"cubecl-cuda\0";
+    static CUBE_WGPU: &[u8] = b"cubecl-wgpu\0";
     static UNKNOWN: &[u8] = b"unknown\0";
     match backend {
         0 => AUTO.as_ptr().cast(),
@@ -617,6 +653,7 @@ pub extern "C" fn MLS_cubecl_backend_name(backend: u32) -> *const c_char {
         2 => CUBE_CPU.as_ptr().cast(),
         3 => CUBE_HIP.as_ptr().cast(),
         4 => CUBE_CUDA.as_ptr().cast(),
+        5 => CUBE_WGPU.as_ptr().cast(),
         _ => UNKNOWN.as_ptr().cast(),
     }
 }
@@ -647,6 +684,7 @@ pub unsafe extern "C" fn MLS_cubecl_backend_from_name(name: *const c_char) -> i3
         "cube-cpu" | "cubecl-cpu" => 2,
         "hip" | "cube-hip" | "cubecl-hip" => 3,
         "cuda" | "cube-cuda" | "cubecl-cuda" => 4,
+        "wgpu" | "cube-wgpu" | "cubecl-wgpu" => 5,
         _ => {
             set_last_error(format!("unknown backend name {text:?}"));
             -1
